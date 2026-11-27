@@ -25,6 +25,7 @@ STATES = {
     "playing": MediaPlayerState.PLAYING,
     "failed": MediaPlayerState.IDLE,
 }
+KINDS = {"movie": MediaType.MOVIE, "series": MediaType.TVSHOW, "channel": MediaType.CHANNEL}
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: KinoConfigEntry,
@@ -86,7 +87,14 @@ class KinoPlayer(CoordinatorEntity[KinoHub], MediaPlayerEntity):
 
     @property
     def media_content_type(self) -> MediaType | None:
-        return MediaType.CHANNEL if self.device.get("item") else None
+        item = self.device.get("item")
+        return KINDS.get(self.coordinator.kinds.get(item, ""), MediaType.CHANNEL) if item else None
+
+    @property
+    def media_image_url(self) -> str | None:
+        """The item's picture from the hub: a film's poster, a channel's logo. Home Assistant proxies it."""
+        item = self.device.get("item")
+        return f"{self.coordinator.url}/api/v1/logo/{item}" if item else None
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:

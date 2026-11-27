@@ -56,10 +56,35 @@ class KinoHub(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
         self.url: str = entry.data[CONF_URL].rstrip("/")
         self.token: str = entry.data[CONF_TOKEN]
         self.session = async_get_clientsession(hass)
+        # item id -> "channel", "movie" or "series"; the device list does not say, the hub's search does
+        self.kinds: dict[str, str] = {}
+
+    def _learn(self, data: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
+        """Look up the kind of every item not seen before, once, in the background."""
+        for d in data.values():
+            item = d.get("item")
+            if item and item not in self.kinds:
+                self.kinds[item] = ""
+                self.config_entry.async_create_background_task(
+                    self.hass, self._lookup(item, d.get("title") or ""), "kino item kind")
+        return data
+
+    async def _lookup(self, item: str, title: str) -> None:
+        try:
+            async with self.session.get(f"{self.url}/api/v1/search", params={"q": title, "limit": 50},
+                                        headers={"Authorization": f"Bearer {self.token}"}, timeout=TIMEOUT) as resp:
+                resp.raise_for_status()
+                found = await resp.json()
+        except (aiohttp.ClientError, TimeoutError):
+            del self.kinds[item]  # try again with the next update
+            return
+        items = found.get("items", []) if isinstance(found, dict) else found
+        self.kinds[item] = next((i.get("kind") for i in items if str(i.get("id")) == item and i.get("kind")), "channel")
+        self.async_update_listeners()
 
     async def _async_update_data(self) -> dict[str, dict[str, Any]]:
         try:
-            return {str(d["id"]): d for d in await fetch_devices(self.session, self.url, self.token)}
+            return self._learn({str(d["id"]): d for d in await fetch_devices(self.session, self.url, self.token)})
         except InvalidAuth as err:
             raise UpdateFailed("the hub refused the token") from err
         except CannotConnect as err:
@@ -95,7 +120,7 @@ class KinoHub(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
     def handle(self, msg: dict[str, Any]) -> None:
         """Apply one event: the full list on connect, then one device per change."""
         if msg.get("type") == "devices":
-            self.async_set_updated_data({str(d["id"]): d for d in msg["devices"]})
+            self.async_set_updated_data(self._learn({str(d["id"]): d for d in msg["devices"]}))
         elif msg.get("type") == "device":
             d = msg["device"]
-            self.async_set_updated_data({**(self.data or {}), str(d["id"]): d})
+            self.async_set_updated_data(self._learn({**(self.data or {}), str(d["id"]): d}))

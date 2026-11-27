@@ -18,6 +18,7 @@ PLAYER = "media_player.kinosaal"
 
 async def setup(hass: HomeAssistant, aioclient_mock, devices) -> MockConfigEntry:
     aioclient_mock.get(f"{URL}/api/v1/devices", json={"devices": devices})          # the hub wraps the list
+    aioclient_mock.get(f"{URL}/api/v1/search", json=[{"id": "ch42", "kind": "channel"}, {"id": "film7", "kind": "movie"}])
     entry = MockConfigEntry(domain=DOMAIN, unique_id=URL, data={CONF_URL: URL, CONF_TOKEN: TOKEN})
     entry.add_to_hass(hass)
     await hass.config_entries.async_setup(entry.entry_id)
@@ -144,3 +145,18 @@ async def test_event_stream_and_reconnect(hass: HomeAssistant, socket_enabled, u
     await runner.cleanup()
     assert len(connects) >= 2                      # reconnected after the hub closed the stream
     assert "playing" in seen and seen[-1] == "idle"
+
+
+async def test_film_has_kind_and_poster(hass: HomeAssistant, aioclient_mock, no_stream) -> None:
+    """A film is looked up once in the hub's search; the player says movie and shows the poster through HA's proxy."""
+    entry = await setup(hass, aioclient_mock, [device()])
+    entry.runtime_data.handle({"type": "device", "device": device(state="playing", item="film7", title="Spider-Man")})
+    await hass.async_block_till_done()
+    s = hass.states.get(PLAYER)
+    assert s.attributes["media_content_type"] == "movie"
+    assert s.attributes["entity_picture"].startswith("/api/media_player_proxy/" + PLAYER)
+    searches = [c for c in aioclient_mock.mock_calls if "search" in str(c[1])]
+    assert len(searches) == 1                       # looked up once, remembered after that
+    entry.runtime_data.handle({"type": "device", "device": device(state="playing", item="film7", title="Spider-Man")})
+    await hass.async_block_till_done()
+    assert len([c for c in aioclient_mock.mock_calls if "search" in str(c[1])]) == 1
