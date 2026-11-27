@@ -1,0 +1,16 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Kino-Hub",
+        "description": "Das Token entsteht auf der Admin-Seite des Hubs unter Personen, Zugang für andere Programme.",
+        "data": {"url": "Adresse des Hubs", "token": "Token"}
+      }
+    },
+    "error": {
+      "cannot_connect": "Unter dieser Adresse antwortet kein Hub.",
+      "invalid_auth": "Der Hub lehnt das Token ab. Lege auf seiner Seite Personen ein neues an."
+    },
+    "abort": {"already_configured": "Dieser Hub ist schon eingerichtet."}
+  }
+}

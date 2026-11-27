@@ -1,0 +1,16 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Kino hub",
+        "description": "Make a token on the hub's admin page under People, Access for other programs.",
+        "data": {"url": "Hub address", "token": "Token"}
+      }
+    },
+    "error": {
+      "cannot_connect": "The hub does not answer at this address.",
+      "invalid_auth": "The hub refused the token. Make a new one on its People page."
+    },
+    "abort": {"already_configured": "This hub is already added."}
+  }
+}
