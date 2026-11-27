@@ -155,6 +155,8 @@ async def test_film_has_kind_and_poster(hass: HomeAssistant, aioclient_mock, no_
     s = hass.states.get(PLAYER)
     assert s.attributes["media_content_type"] == "movie"
     assert s.attributes["entity_picture"].startswith("/api/media_player_proxy/" + PLAYER)
+    player = hass.data["media_player"].get_entity(PLAYER)
+    assert player.media_image_url == f"{URL}/api/v1/poster/film7.jpg"   # films use the poster endpoint
     searches = [c for c in aioclient_mock.mock_calls if "search" in str(c[1])]
     assert len(searches) == 1                       # looked up once, remembered after that
     entry.runtime_data.handle({"type": "device", "device": device(state="playing", item="film7", title="Spider-Man")})

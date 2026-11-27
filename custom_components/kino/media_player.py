@@ -92,9 +92,14 @@ class KinoPlayer(CoordinatorEntity[KinoHub], MediaPlayerEntity):
 
     @property
     def media_image_url(self) -> str | None:
-        """The item's picture from the hub: a film's poster, a channel's logo. Home Assistant proxies it."""
+        """A film's or series' poster (the hub's 300x450 JPEG, found at TMDB when the source has none), a channel's
+        logo. Home Assistant proxies it."""
         item = self.device.get("item")
-        return f"{self.coordinator.url}/api/v1/logo/{item}" if item else None
+        if not item:
+            return None
+        if self.coordinator.kinds.get(item) in ("movie", "series"):
+            return f"{self.coordinator.url}/api/v1/poster/{item}.jpg"
+        return f"{self.coordinator.url}/api/v1/logo/{item}"
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
