@@ -38,9 +38,14 @@ async def fetch_devices(session: aiohttp.ClientSession, url: str, token: str) ->
             if resp.status in (401, 403):
                 raise InvalidAuth
             resp.raise_for_status()
-            return await resp.json()
+            data = await resp.json()
     except (aiohttp.ClientError, TimeoutError) as err:
         raise CannotConnect(str(err)) from err
+    # The hub answers {"devices": [...]}; accept a bare list as well.
+    devices = data.get("devices") if isinstance(data, dict) else data
+    if not isinstance(devices, list):
+        raise CannotConnect("unexpected answer from the hub")
+    return devices
 
 
 class KinoHub(DataUpdateCoordinator[dict[str, dict[str, Any]]]):

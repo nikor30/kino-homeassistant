@@ -61,7 +61,7 @@ class KinoPlayer(CoordinatorEntity[KinoHub], MediaPlayerEntity):
             name=d.get("name") or f"Kino {device_id}",
             manufacturer="Kino",
             model=d.get("model") or d.get("platform"),
-            suggested_area=d.get("room") or None,
+            # no suggested_area: hub rooms ("Cinema") would create areas next to Home Assistant's own
         )
 
     @property

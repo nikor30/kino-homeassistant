@@ -13,11 +13,11 @@ from custom_components.kino.const import CONF_TOKEN, CONF_URL, DOMAIN
 
 from .conftest import TOKEN, URL, device
 
-PLAYER = "media_player.studio_kinosaal"
+PLAYER = "media_player.kinosaal"
 
 
 async def setup(hass: HomeAssistant, aioclient_mock, devices) -> MockConfigEntry:
-    aioclient_mock.get(f"{URL}/api/v1/devices", json=devices)
+    aioclient_mock.get(f"{URL}/api/v1/devices", json={"devices": devices})          # the hub wraps the list
     entry = MockConfigEntry(domain=DOMAIN, unique_id=URL, data={CONF_URL: URL, CONF_TOKEN: TOKEN})
     entry.add_to_hass(hass)
     await hass.config_entries.async_setup(entry.entry_id)
@@ -26,7 +26,7 @@ async def setup(hass: HomeAssistant, aioclient_mock, devices) -> MockConfigEntry
 
 
 async def test_flow_creates_entry(hass: HomeAssistant, aioclient_mock, no_stream) -> None:
-    aioclient_mock.get(f"{URL}/api/v1/devices", json=[device()])
+    aioclient_mock.get(f"{URL}/api/v1/devices", json={"devices": [device()]})
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], {CONF_URL: URL + "/", CONF_TOKEN: " " + TOKEN + " "})
@@ -70,7 +70,7 @@ async def test_player_follows_events(hass: HomeAssistant, aioclient_mock, no_str
     # a device paired later shows up without a reload
     hub.handle({"type": "device", "device": device(id="dev2", name="Küche")})
     await hass.async_block_till_done()
-    assert hass.states.get("media_player.studio_kuche").state == "idle"
+    assert hass.states.get("media_player.kuche").state == "idle"
 
     # a broken stream marks the players unavailable until the hub is back
     hub.async_set_update_error(Exception("event stream closed"))
