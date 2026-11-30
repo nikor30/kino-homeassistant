@@ -4,13 +4,52 @@
       "user": {
         "title": "Kino-Hub",
         "description": "Das Token entsteht auf der Admin-Seite des Hubs unter Personen, Zugang für andere Programme.",
-        "data": {"url": "Adresse des Hubs", "token": "Token"}
+        "data": {
+          "url": "Adresse des Hubs",
+          "token": "Token"
+        }
       }
     },
     "error": {
       "cannot_connect": "Unter dieser Adresse antwortet kein Hub.",
       "invalid_auth": "Der Hub lehnt das Token ab. Lege auf seiner Seite Personen ein neues an."
     },
-    "abort": {"already_configured": "Dieser Hub ist schon eingerichtet."}
+    "abort": {
+      "already_configured": "Dieser Hub ist schon eingerichtet."
+    }
+  },
+  "services": {
+    "browse": {
+      "name": "Liste blättern",
+      "description": "Eine kurze Seite aus den Katalogen des Hubs, für Fernbedienungen.",
+      "fields": {
+        "list": {
+          "name": "Liste",
+          "description": "tv, movie, series, favourites, continue (zuletzt gesehen, nicht zu Ende) oder search."
+        },
+        "query": {
+          "name": "Suche",
+          "description": "Suchtext; bei tv, movie und series ein Anfangsbuchstabe, zu dem gesprungen wird."
+        },
+        "offset": {
+          "name": "Ab Zeile",
+          "description": "Erste Zeile der Seite."
+        },
+        "limit": {
+          "name": "Zeilen",
+          "description": "Zeilen pro Seite (höchstens 20)."
+        }
+      }
+    },
+    "info": {
+      "name": "Details",
+      "description": "Was der Hub über einen Film oder eine Serie weiß, und wo das Profil aufgehört hat.",
+      "fields": {
+        "item": {
+          "name": "Titel-Id",
+          "description": "Id aus einer Liste."
+        }
+      }
+    }
   }
 }

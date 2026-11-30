@@ -32,3 +32,10 @@ def no_stream():
 
     with patch("custom_components.kino.hub.KinoHub.listen", idle):
         yield
+
+
+@pytest.fixture(autouse=True)
+def paired(request):
+    """The hub knows Home Assistant as an approved device (the integration introduces itself at every start)."""
+    if "aioclient_mock" in request.fixturenames:
+        request.getfixturevalue("aioclient_mock").post(f"{URL}/api/v1/device/register", json={"paired": True})

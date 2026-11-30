@@ -4,13 +4,52 @@
       "user": {
         "title": "Kino hub",
         "description": "Make a token on the hub's admin page under People, Access for other programs.",
-        "data": {"url": "Hub address", "token": "Token"}
+        "data": {
+          "url": "Hub address",
+          "token": "Token"
+        }
       }
     },
     "error": {
       "cannot_connect": "The hub does not answer at this address.",
       "invalid_auth": "The hub refused the token. Make a new one on its People page."
     },
-    "abort": {"already_configured": "This hub is already added."}
+    "abort": {
+      "already_configured": "This hub is already added."
+    }
+  },
+  "services": {
+    "browse": {
+      "name": "Browse a list",
+      "description": "A short page of the hub's catalogues, for remotes.",
+      "fields": {
+        "list": {
+          "name": "List",
+          "description": "tv, movie, series, favourites, continue (played lately, not finished) or search."
+        },
+        "query": {
+          "name": "Query",
+          "description": "Search text; for tv, movie and series a first letter to jump to."
+        },
+        "offset": {
+          "name": "Offset",
+          "description": "First row of the page."
+        },
+        "limit": {
+          "name": "Limit",
+          "description": "Rows per page (20 at most)."
+        }
+      }
+    },
+    "info": {
+      "name": "Details",
+      "description": "What the hub knows about a film or series, and where the profile stopped.",
+      "fields": {
+        "item": {
+          "name": "Item",
+          "description": "Id from a list."
+        }
+      }
+    }
   }
 }
